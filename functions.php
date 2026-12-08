@@ -152,13 +152,19 @@ function fresh_consultant_save_registration() {
         $registered_count = 0;
     
         foreach ($existing_registrations as $registration_id) {
-            $registered_count += absint(
-                get_post_meta(
+            $status = get_post_meta(
+                $registration_id,
+                'registration_status',
+                true
+            );
+
+            if ($status === 'Ditolak') {
+                $registered_count += absint(get_post_meta(
                     $registration_id,
                     'participant_count',
                     true
-                )
-            );
+                ));
+            }
         }
     
         // Hitung sisa kuota
@@ -175,7 +181,6 @@ function fresh_consultant_save_registration() {
             ]);
         }
     }
-
 
     // Simpan data pendaftaran
     $registration_id = wp_insert_post([
@@ -204,12 +209,6 @@ function fresh_consultant_save_registration() {
     ]);
 }
 
-add_action(
-    'wp_ajax_fresh_consultant_save_registration',
-    'fresh_consultant_save_registration'
-);
+add_action('wp_ajax_fresh_consultant_save_registration','fresh_consultant_save_registration');
 
-add_action(
-    'wp_ajax_nopriv_fresh_consultant_save_registration',
-    'fresh_consultant_save_registration'
-);
+add_action('wp_ajax_nopriv_fresh_consultant_save_registration','fresh_consultant_save_registration');

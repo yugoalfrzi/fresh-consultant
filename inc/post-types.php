@@ -111,6 +111,7 @@ function fresh_consultant_render_registration_details($post) {
         <option value="Menunggu" <?php selected($status, 'Menunggu'); ?>>Menunggu</option>
         <option value="Diproses" <?php selected($status, 'Diproses'); ?>>Diproses</option>
         <option value="Diterima" <?php selected($status, 'Diterima'); ?>>Diterima</option>
+        <option value="Ditolak" <?php selected($status, 'Ditolak'); ?>>Ditolak</option>
     </select>
 
     <?php
@@ -139,7 +140,7 @@ function fresh_consultant_save_registration_status($post_id) {
         return;
     }
 
-    $allowed_statuses = ['Menunggu', 'Diproses', 'Diterima'];
+    $allowed_statuses = ['Menunggu', 'Diproses', 'Diterima', 'Ditolak'];
 
     $status = isset($_POST['registration_status'])
         ? sanitize_text_field(wp_unslash($_POST['registration_status']))
@@ -208,6 +209,7 @@ function fresh_consultant_registration_column_content($column, $post_id) {
                 'Menunggu' => '#d97706',
                 'Diproses' => '#2563eb',
                 'Diterima' => '#15803d',
+                'Ditolak' => '#dc2626',
             ];
 
             $color = $colors[$status] ?? '#64748b';
@@ -240,6 +242,7 @@ function fresh_consultant_registration_status_filter() {
         <option value="Menunggu" <?php selected($selected, 'Menunggu'); ?>>Menunggu</option>
         <option value="Diproses" <?php selected($selected, 'Diproses'); ?>>Diproses</option>
         <option value="Diterima" <?php selected($selected, 'Diterima'); ?>>Diterima</option>
+        <option value="Ditolak" <?php selected($selected, 'Ditolak'); ?>>Ditolak</option>
     </Select>
     <?php
 
@@ -264,7 +267,7 @@ function fresh_consultant_registration_query($query) {
 
     $status = sanitize_text_field(wp_unslash($_GET['registration_status_filter']));
 
-    $allowed = ['Menunggu', 'Diproses', 'Diterima'];
+    $allowed = ['Menunggu', 'Diproses', 'Diterima', 'Ditolak'];
 
     if (!in_array($status, $allowed, true)) {
         return;
@@ -300,6 +303,7 @@ function fresh_consultant_registration_statistics($which) {
         'Menunggu' => 0,
         'Diproses' => 0,
         'Diterima' => 0,
+        'Ditolak' => 0,
     ];
 
     foreach ($registration_ids as $id) {
@@ -338,6 +342,12 @@ function fresh_consultant_registration_statistics($which) {
             <strong><?php echo esc_html($count['Diterima']); ?></strong>
             <small>Telah disetujui</small>
         </div>
+
+        <div class="fc-stat-card rejected">
+            <span>Ditolak</span>
+            <strong><?php echo esc_html($count['Ditolak']); ?></strong>
+            <small>Pendaftaran ditolak</small>
+        </div>
     </div>
     <?php
 }
@@ -355,7 +365,7 @@ function fresh_consultant_registration_admin_styles() {
     <style>
         .fc-registration-dashboard {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-columns: repeat(5, minmax(0, 1fr));
             gap: 16px;
             margin: 20px 0;
             width: 100%;
@@ -401,6 +411,10 @@ function fresh_consultant_registration_admin_styles() {
             color: #15803d;
         }
 
+        .fc-stat-card.rejected strong {
+            color: #dc2626;
+        }   
+
         @media (max-width: 782px) {
             .fc-registration-dashboard {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -430,8 +444,8 @@ function fresh_consultant_training_meta_box() {
 }
 add_action('add_meta_boxes', 'fresh_consultant_training_meta_box');
 
-function fresh_consultant_render_training_meta($post) {
 
+function fresh_consultant_render_training_meta($post) {
     wp_nonce_field(
         'fresh_consultant_save_training',
         'fresh_consultant_training_nonce'
@@ -445,52 +459,76 @@ function fresh_consultant_render_training_meta($post) {
 
     <table class="form-table">
         <tr>
-            <th><label for="training_date">Tanggal Pelatihan</label></th>
+            <th>
+                <label for="training_date">Tanggal Pelatihan</label>
+            </th>
             <td>
                 <input type="date"
                     id="training_date"
                     name="training_date"
-                    value="<?php echo esc_attr($date); ?>">
+                    value="<?php echo esc_attr($date); ?>"
+                    required>
+                <p class="description">
+                    Tentukan tanggal pelaksanaan pelatihan.
+                </p>
             </td>
         </tr>
-
         <tr>
-            <th><label for="training_location">Lokasi</label></th>
+            <th>
+                <label for="training_location">Lokasi Pelatihan</label>
+            </th>
             <td>
                 <input type="text"
                     id="training_location"
                     name="training_location"
                     value="<?php echo esc_attr($location); ?>"
                     class="regular-text"
-                    placeholder="Contoh: Bandung">
+                    placeholder="Contoh: Bandung, Jawa Barat"
+                    required>
+                <p class="description">
+                    Masukkan kota atau lokasi pelaksanaan pelatihan.
+                </p>
             </td>
         </tr>
-
         <tr>
-            <th><label for="training_price">Biaya (Rupiah)</label></th>
+            <th>
+                <label for="training_price">Biaya Pelatihan</label>
+            </th>
             <td>
                 <input type="number"
                     id="training_price"
                     name="training_price"
                     value="<?php echo esc_attr($price); ?>"
                     min="0"
-                    class="regular-text">
+                    step="1"
+                    class="regular-text"
+                    placeholder="Contoh: 1500000"
+                    required>
+                <p class="description">
+                    Masukkan biaya dalam Rupiah. Isi 0 jika gratis.
+                </p>
             </td>
         </tr>
-
         <tr>
-            <th><label for="training_quota">Kuota Peserta</label></th>
+            <th>
+                <label for="training_quota">Kuota Peserta</label>
+            </th>
             <td>
                 <input type="number"
                     id="training_quota"
                     name="training_quota"
                     value="<?php echo esc_attr($quota); ?>"
-                    min="0"
-                    class="regular-text">
+                    min="1"
+                    step="1"
+                    class="regular-text"
+                    placeholder="Contoh: 30"
+                    required>
+                <p class="description">
+                    Tentukan jumlah maksimal peserta pelatihan.
+                </p>
             </td>
         </tr>
     </table>
-
     <?php
 }
 
@@ -500,9 +538,7 @@ function fresh_consultant_save_training_meta($post_id) {
     if (
         !isset($_POST['fresh_consultant_training_nonce']) ||
         !wp_verify_nonce(
-            sanitize_text_field(
-                wp_unslash($_POST['fresh_consultant_training_nonce'])
-            ),
+            $_POST['fresh_consultant_training_nonce'],
             'fresh_consultant_save_training'
         )
     ) {
@@ -521,38 +557,147 @@ function fresh_consultant_save_training_meta($post_id) {
         return;
     }
 
-    $fields = [
-        'training_date' => 'sanitize_text_field',
-        'training_location' => 'sanitize_text_field',
-    ];
+    $date = sanitize_text_field($_POST['training_date'] ?? '');
+    $location = sanitize_text_field($_POST['training_location'] ?? '');
+    $price = absint($_POST['training_price'] ?? 0);
+    $quota = absint($_POST['training_quota'] ?? 0);
 
-    foreach ($fields as $key => $sanitize_callback) {
-        if (isset($_POST[$key])) {
-            update_post_meta(
-                $post_id,
-                $key,
-                call_user_func(
-                    $sanitize_callback,
-                    wp_unslash($_POST[$key])
-                )
+    // Validasi data
+    if (empty($date) || empty($location) || $quota < 1) {
+        return;
+    }
+
+    // Simpan data
+    update_post_meta($post_id, 'training_date', $date);
+    update_post_meta($post_id, 'training_location', $location);
+    update_post_meta($post_id, 'training_price', $price);
+    update_post_meta($post_id, 'training_quota', $quota);
+}
+add_action('save_post_pelatihan', 'fresh_consultant_save_training_meta');
+
+/** Menambahkan kolom informasi pada daftar Pelatihan */
+function fresh_consultant_training_columns($columns) {
+
+    $new_columns = [];
+
+    if (isset($columns['cb'])) {
+        $new_columns['cb'] = $columns['cb'];
+    }
+
+    $new_columns['title'] = 'Nama Pelatihan';
+    $new_columns['training_date'] = 'Tanggal Pelatihan';
+    $new_columns['training_location'] = 'Lokasi';
+    $new_columns['training_price'] = 'Biaya';
+    $new_columns['training_quota'] = 'Kuota Peserta';
+
+    if (isset($columns['date'])) {
+        $new_columns['date'] = 'Tanggal Publikasi';
+    }
+
+    return $new_columns;
+}
+add_filter('manage_pelatihan_posts_columns', 'fresh_consultant_training_columns');
+
+/** Menampilkan informasi pada setiap kolom Pelatihan */
+function fresh_consultant_training_column_content($column, $post_id) {
+    switch ($column) {
+        case 'training_date':
+            $date = get_post_meta($post_id, 'training_date', true);
+
+            echo $date
+                ? esc_html(wp_date('d M Y', strtotime($date)))
+                : '-';
+            break;
+
+        case 'training_location':
+            echo esc_html(
+                get_post_meta($post_id, 'training_location', true) ?: '-'
             );
+            break;
+
+        case 'training_price':
+            $price = get_post_meta($post_id, 'training_price', true);
+
+            echo $price !== ''
+                ? 'Rp ' . esc_html(number_format_i18n((int) $price))
+                : '-';
+            break;
+
+        case 'training_quota':
+            $quota = get_post_meta($post_id, 'training_quota', true);
+
+            echo $quota !== ''
+                ? esc_html(number_format_i18n((int) $quota)) . ' Peserta'
+                : '-';
+            break;
+    }
+}
+add_action('manage_pelatihan_posts_custom_column','fresh_consultant_training_column_content',10,2);
+
+/** Filter lokasi Data Pelatihan */
+function fresh_consultant_training_location_filter() {
+    global $typenow;
+
+    if ($typenow !== 'pelatihan') {
+        return;
+    }
+
+    $trainings = get_posts([
+        'post_type' => 'pelatihan',
+        'posts_per_page' => -1,
+    ]);
+
+    $locations = [];
+
+    foreach ($trainings as $training) {
+        $location = get_post_meta(
+            $training->ID,
+            'training_location',
+            true
+        );
+
+        if ($location) {
+            $locations[] = $location;
         }
     }
 
-    if (isset($_POST['training_price'])) {
-        update_post_meta(
-            $post_id,
-            'training_price',
-            absint($_POST['training_price'])
-        );
+    $locations = array_unique($locations);
+    sort($locations);
+
+    $selected = $_GET['training_location'] ?? '';
+
+    echo '<select name="training_location">';
+    echo '<option value="">Semua Lokasi</option>';
+
+    foreach ($locations as $location) {
+        echo '<option value="' . esc_attr($location) . '" ' .
+            selected($selected, $location, false) . '>' .
+            esc_html($location) . '</option>';
     }
 
-    if (isset($_POST['training_quota'])) {
-        update_post_meta(
-            $post_id,
-            'training_quota',
-            absint($_POST['training_quota'])
-        );
+    echo '</select>';
+}
+add_action('restrict_manage_posts', 'fresh_consultant_training_location_filter');
+
+/** Menjalankan filter lokasi */
+function fresh_consultant_apply_location_filter($query) {
+
+    if (
+        !is_admin() ||
+        !$query->is_main_query() ||
+        $query->get('post_type') !== 'pelatihan'
+    ) {
+        return;
+    }
+
+    if (!empty($_GET['training_location'])) {
+        $query->set('meta_query', [
+            [
+                'key' => 'training_location',
+                'value' => sanitize_text_field($_GET['training_location']),
+                'compare' => '=',
+            ]
+        ]);
     }
 }
-add_action('save_post_pelatihan','fresh_consultant_save_training_meta');
+add_action('pre_get_posts', 'fresh_consultant_apply_location_filter');
