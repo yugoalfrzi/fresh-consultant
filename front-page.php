@@ -1,219 +1,213 @@
 <?php get_header(); ?>
 
+<?php
+$filters        = fresh_consultant_get_catalog_filters();
+$filter_options = fresh_consultant_get_catalog_filter_options();
+
+$catalog_sections = [
+    [
+        'title'         => 'Sertifikasi',
+        'certification' => 'Sertifikasi',
+        'paged_key'     => 'paged_sertifikasi',
+        'anchor'        => 'sertifikasi',
+        'class'         => '',
+    ],
+    [
+        'title'         => 'Non Sertifikasi',
+        'certification' => 'Non Sertifikasi',
+        'paged_key'     => 'paged_non_sertifikasi',
+        'anchor'        => 'non-sertifikasi',
+        'class'         => ' catalog-section-alt',
+    ],
+];
+?>
+
 <main class="catalog-page">
 
     <!-- HERO -->
-    <section class="hero">
-        <div class="container hero-content">
-            <div class="hero-text">
-                <span class="eyebrow">FRESH CONSULTANT</span>
+    <section class="home-hero">
+        <div class="container home-hero-grid">
+            <div class="home-hero-content">
+                <span class="home-hero-eyebrow">PROGRAM PELATIHAN</span>
 
-                <h1>Program Pelatihan K3 Konstruksi</h1>
+                <h1>Kembangkan Kompetensi, Siapkan Diri untuk Tantangan Profesional</h1>
 
                 <p>
-                    Tingkatkan kompetensi dan profesionalisme
-                    melalui program pelatihan keselamatan dan
-                    kesehatan kerja konstruksi.
+                    Tingkatkan keterampilan dan profesionalisme melalui program
+                    pelatihan keselamatan dan kesehatan kerja yang dirancang
+                    untuk kebutuhan industri.
                 </p>
 
-                <a href="#daftar-pelatihan" class="btn-primary">
-                    Jelajahi Pelatihan
-                </a>
+                <div class="home-hero-actions">
+                    <a class="btn btn-primary" href="#pelatihan">
+                        Jelajahi Pelatihan
+                    </a>
+                    <a class="btn btn-outline" href="<?php echo esc_url(home_url('/#kontak')); ?>">
+                        Hubungi Kami
+                    </a>
+                </div>
             </div>
 
-            <div class="hero-image">
+            <div class="home-hero-media">
                 <img
                     src="<?php echo esc_url(get_theme_file_uri('/assets/images/hero-k3.png')); ?>"
                     alt="Peserta pelatihan keselamatan kerja konstruksi"
                 >
+                <div class="hero-note">
+                    <span>Terdaftar &amp; Tersertifikasi</span>
+                    <strong>KEMNAKER RI</strong>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- CATALOG -->
-    <section class="catalog-section" id="daftar-pelatihan">
+    <!-- SEARCH & FILTER -->
+    <section class="catalog-toolbar" id="pelatihan">
         <div class="container">
+            <form class="catalog-filter-form" action="<?php echo esc_url(home_url('/')); ?>" method="get">
 
-            <div class="section-heading">
-                <span class="eyebrow">PILIH PROGRAM ANDA</span>
-                <h2>Temukan Pelatihan yang Tepat</h2>
-                <p>
-                    Jelajahi berbagai program pelatihan
-                    untuk meningkatkan kompetensi Anda.
-                </p>
-            </div>
+                <div class="catalog-search-row">
+                    <div class="catalog-search-box">
+                        <svg class="catalog-search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.9"/>
+                            <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                        </svg>
 
-            <!-- SEARCH & FILTER -->
-            <form class="catalog-filter" action="#" method="get">
+                        <input
+                            type="search"
+                            name="keyword"
+                            placeholder="Cari pelatihan atau kompetensi..."
+                            value="<?php echo esc_attr($filters['keyword']); ?>"
+                            aria-label="Cari pelatihan atau kompetensi"
+                        >
+                    </div>
 
-                <div class="search-box">
-                    <input
-                        type="search"
-                        name="keyword"
-                        placeholder="Cari nama pelatihan..."
-                    >
-                    <button type="submit">Cari</button>
+                    <button type="submit" class="catalog-search-submit">
+                        Cari Pelatihan
+                    </button>
                 </div>
 
-                <select name="kategori">
-                    <option value="">Semua Kategori</option>
-                    <option value="k3">Keselamatan Kerja</option>
-                    <option value="konstruksi">Konstruksi</option>
-                </select>
+                <div class="catalog-filter-row">
 
-                <select name="lokasi">
-                    <option value="">Semua Lokasi</option>
-                    <option value="bandung">Bandung</option>
-                    <option value="jakarta">Jakarta</option>
-                </select>
+                    <div class="catalog-select">
+                        <select name="kategori" aria-label="Filter kategori">
+                            <option value="">Kategori</option>
+                            <?php foreach ($filter_options['kategori'] as $option) : ?>
+                                <option value="<?php echo esc_attr($option); ?>" <?php selected($filters['kategori'], $option); ?>>
+                                    <?php echo esc_html($option); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <div class="catalog-select">
+                        <select name="metode" aria-label="Filter metode">
+                            <option value="">Metode</option>
+                            <?php foreach ($filter_options['metode'] as $option) : ?>
+                                <option value="<?php echo esc_attr($option); ?>" <?php selected($filters['metode'], $option); ?>>
+                                    <?php echo esc_html($option); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <div class="catalog-select">
+                        <select name="sertifikasi" aria-label="Filter sertifikasi">
+                            <option value="">Sertifikasi</option>
+                            <?php foreach ($filter_options['sertifikasi'] as $option) : ?>
+                                <option value="<?php echo esc_attr($option); ?>" <?php selected($filters['sertifikasi'], $option); ?>>
+                                    <?php echo esc_html($option); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <div class="catalog-select">
+                        <select name="lokasi" aria-label="Filter lokasi">
+                            <option value="">Lokasi</option>
+                            <?php foreach ($filter_options['lokasi'] as $option) : ?>
+                                <option value="<?php echo esc_attr($option); ?>" <?php selected($filters['lokasi'], $option); ?>>
+                                    <?php echo esc_html($option); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <div class="catalog-select">
+                        <select name="urutkan" aria-label="Urutkan pelatihan">
+                            <option value="terbaru" <?php selected($filters['urutkan'], 'terbaru'); ?>>Urutkan</option>
+                            <option value="terlama" <?php selected($filters['urutkan'], 'terlama'); ?>>Terlama</option>
+                            <option value="jadwal" <?php selected($filters['urutkan'], 'jadwal'); ?>>Jadwal Terdekat</option>
+                            <option value="nama" <?php selected($filters['urutkan'], 'nama'); ?>>Nama A - Z</option>
+                        </select>
+                    </div>
+
+                </div>
 
             </form>
-
-            <!-- TRAINING CARDS -->
-            
-            <div class="training-grid">
-
-                <?php
-                $pelatihan_query = new WP_Query([
-                    'post_type'      => 'pelatihan',
-                    'post_status'    => 'publish',
-                    'posts_per_page' => 9,
-                    'orderby'        => 'date',
-                    'order'          => 'DESC',
-                ]);
-
-                if ($pelatihan_query->have_posts()) :
-                    while ($pelatihan_query->have_posts()) :
-                        $pelatihan_query->the_post();
-
-                        // ambil informasi meta pelatihan
-                        $training_date = get_post_meta(
-                            get_the_ID(),
-                            'training_date',
-                            true
-                        );
-
-                        $training_location = get_post_meta(
-                            get_the_ID(),
-                            'training_location',
-                            true
-                        );
-
-                        $training_price = get_post_meta(
-                            get_the_ID(),
-                            'training_price',
-                            true
-                        );
-
-                        $training_quota = get_post_meta(
-                            get_the_ID(),
-                            'training_quota',
-                            true
-                        );
-
-                        ?>
-                            <article class="training-card">
-                                <div class="training-image">
-                                    <?php if (has_post_thumbnail()) : ?>
-                                        <?php the_post_thumbnail('medium_large'); ?>
-                                    <?php else : ?>
-                                        <div class="training-image-placeholder">
-                                            <span>PROGRAM PELATIHAN</span>
-                                        </div>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="training-content">
-                                    <span class="training-category">
-                                        Program Pelatihan
-                                    </span>
-                                    <h3><?php the_title(); ?></h3>
-                                    <p>
-                                        <?php
-                                        $summary = get_the_excerpt();
-                                        if (!$summary) {
-                                            $summary = get_the_content();
-                                        }
-                                        echo esc_html(
-                                            wp_trim_words($summary, 20)
-                                        );
-                                        ?>
-                                    </p>
-                                    <div class="training-meta">
-                                        <div class="training-meta-item">
-                                            <span>Tanggal</span>
-                                            <strong>
-                                                <?php
-                                                echo $training_date
-                                                    ? esc_html(date_i18n('j F Y', strtotime($training_date)))
-                                                    : 'Belum ditentukan';
-                                                ?>
-                                            </strong>
-                                        </div>
-                                    
-                                        <div class="training-meta-item">
-                                            <span>Lokasi</span>
-                                            <strong>
-                                                <?php echo $training_location
-                                                    ? esc_html($training_location)
-                                                    : 'Belum ditentukan'; ?>
-                                            </strong>
-                                        </div>
-                                    
-                                        <div class="training-meta-item">
-                                            <span>Biaya</span>
-                                            <strong>
-                                                <?php
-                                                if ($training_price !== '') {
-                                                    echo $training_price == 0
-                                                        ? 'Gratis'
-                                                        : 'Rp ' . esc_html(number_format_i18n((float) $training_price, 0));
-                                                } else {
-                                                    echo 'Belum ditentukan';
-                                                }
-                                                ?>
-                                            </strong>
-                                        </div>
-                                    
-                                        <div class="training-meta-item">
-                                            <span>Kuota</span>
-                                            <strong>
-                                                <?php
-                                                echo $training_quota !== ''
-                                                    ? esc_html($training_quota . ' Peserta')
-                                                    : 'Belum ditentukan';
-                                                ?>
-                                            </strong>
-                                        </div>
-                                    
-                                    </div>
-                                    <a
-                                        href="<?php echo esc_url(get_permalink()); ?>"
-                                        class="training-link">
-                                        Lihat Detail →
-                                    </a>
-                                </div>
-                            </article>
-                        <?php
-                    endwhile;
-                else :
-                    ?>
-                        <p>Belum ada program pelatihan yang tersedia.</p>   
-                    <?php
-                endif;
-                wp_reset_postdata();
-                ?>
-            </div>
-
-            <!-- PAGINATION -->
-            <div class="pagination">
-                <a href="#" class="active">1</a>
-                <a href="#">2</a>
-                <a href="#">3</a>
-                <a href="#">Selanjutnya →</a>
-            </div>
-
         </div>
     </section>
+
+    <?php foreach ($catalog_sections as $section) : ?>
+
+        <?php
+        $paged = isset($_GET[$section['paged_key']])
+            ? max(1, absint(wp_unslash($_GET[$section['paged_key']])))
+            : 1;
+
+        $catalog_query = fresh_consultant_get_catalog_query(
+            $section['certification'],
+            $filters,
+            $paged
+        );
+        ?>
+
+        <section
+            class="catalog-section<?php echo esc_attr($section['class']); ?>"
+            id="<?php echo esc_attr($section['anchor']); ?>"
+            data-catalog-section="<?php echo esc_attr($section['paged_key']); ?>">
+            <div class="container">
+
+                <h2 class="catalog-section-title"><?php echo esc_html($section['title']); ?></h2>
+
+                <div class="catalog-section-results"
+                     data-certification="<?php echo esc_attr($section['certification']); ?>"
+                     data-paged-key="<?php echo esc_attr($section['paged_key']); ?>">
+
+                    <?php if ($catalog_query->have_posts()) : ?>
+
+                        <div class="catalog-grid">
+                            <?php while ($catalog_query->have_posts()) : $catalog_query->the_post(); ?>
+                                <?php fresh_consultant_render_training_card(get_the_ID()); ?>
+                            <?php endwhile; ?>
+                        </div>
+
+                        <?php
+                        echo fresh_consultant_catalog_pagination(
+                            $catalog_query,
+                            $paged,
+                            $section['paged_key'],
+                            $section['anchor'],
+                            $filters
+                        );
+                        ?>
+
+                    <?php else : ?>
+
+                        <p class="catalog-empty">
+                            Tidak ada pelatihan <?php echo esc_html(strtolower($section['title'])); ?> yang sesuai dengan pencarian Anda.
+                        </p>
+
+                    <?php endif; ?>
+
+                    <?php wp_reset_postdata(); ?>
+
+                </div>
+
+            </div>
+        </section>
+
+    <?php endforeach; ?>
 
 </main>
 

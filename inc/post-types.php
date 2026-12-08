@@ -431,6 +431,69 @@ function fresh_consultant_registration_admin_styles() {
 }
 add_action('admin_head','fresh_consultant_registration_admin_styles');
 
+/* =========================================================
+   ADMIN: JADWAL PELATIHAN BERULANG
+   ========================================================= */
+
+function fresh_consultant_training_admin_assets($hook) {
+    if (!in_array($hook, ['post.php', 'post-new.php'], true)) {
+        return;
+    }
+
+    $screen = get_current_screen();
+
+    if (!$screen || $screen->post_type !== 'pelatihan') {
+        return;
+    }
+
+    wp_enqueue_script(
+        'fresh-consultant-admin',
+        get_theme_file_uri('/assets/js/admin.js'),
+        [],
+        '1.0.0',
+        true
+    );
+}
+add_action('admin_enqueue_scripts', 'fresh_consultant_training_admin_assets');
+
+function fresh_consultant_training_admin_styles() {
+    $screen = get_current_screen();
+
+    if (!$screen || $screen->post_type !== 'pelatihan') {
+        return;
+    }
+
+    if (!in_array($screen->base, ['post', 'post-new'], true)) {
+        return;
+    }
+    ?>
+    <style>
+        .fc-schedule-table {
+            border-collapse: collapse;
+            margin-top: 4px;
+        }
+
+        .fc-schedule-table th {
+            padding: 9px 8px;
+        }
+
+        .fc-schedule-table td {
+            padding: 8px;
+            vertical-align: middle;
+        }
+
+        .fc-schedule-table input {
+            min-height: 32px;
+        }
+
+        .fc-remove-schedule-row {
+            color: #b32d2e;
+        }
+    </style>
+    <?php
+}
+add_action('admin_head', 'fresh_consultant_training_admin_styles');
+
 /** Meta Box Informasi Pelatihan */
 function fresh_consultant_training_meta_box() {
     add_meta_box(
@@ -444,6 +507,275 @@ function fresh_consultant_training_meta_box() {
 }
 add_action('add_meta_boxes', 'fresh_consultant_training_meta_box');
 
+/**
+ * Meta box konten detail pelatihan (modul, persyaratan, fasilitas, dll).
+ */
+function fresh_consultant_training_content_meta_box() {
+    add_meta_box(
+        'fresh_consultant_training_content',
+        'Konten Halaman Detail Pelatihan',
+        'fresh_consultant_render_training_content_meta',
+        'pelatihan',
+        'normal',
+        'high'
+    );
+}
+add_action('add_meta_boxes', 'fresh_consultant_training_content_meta_box');
+
+/**
+ * Meta box jadwal berulang.
+ */
+function fresh_consultant_training_schedule_meta_box() {
+    add_meta_box(
+        'fresh_consultant_training_schedule',
+        'Jadwal Pelatihan',
+        'fresh_consultant_render_training_schedule_meta',
+        'pelatihan',
+        'normal',
+        'high'
+    );
+}
+add_action('add_meta_boxes', 'fresh_consultant_training_schedule_meta_box');
+
+function fresh_consultant_render_training_schedule_meta($post) {
+    wp_nonce_field(
+        'fresh_consultant_save_training',
+        'fresh_consultant_training_nonce'
+    );
+
+    $rows = fresh_consultant_get_training_schedule_rows($post->ID);
+
+    // Data lama (sebelum jadwal berulang) tetap ditampilkan sebagai satu baris.
+    if (!$rows) {
+        $legacy_date = get_post_meta($post->ID, 'training_date', true);
+        $legacy_location = get_post_meta($post->ID, 'training_location', true);
+        $legacy_price = get_post_meta($post->ID, 'training_price', true);
+
+        if ($legacy_date !== '' || $legacy_location !== '' || $legacy_price !== '') {
+            $rows[] = [
+                'date'     => $legacy_date,
+                'location' => $legacy_location,
+                'price'    => $legacy_price,
+            ];
+        }
+    }
+
+    if (!$rows) {
+        $rows[] = [
+            'date'     => '',
+            'location' => '',
+            'price'    => '',
+        ];
+    }
+    ?>
+
+    <p class="description" style="margin-bottom: 12px;">
+        Satu baris untuk satu jadwal. Tambahkan beberapa baris jika pelatihan
+        tersedia dalam beberapa tanggal. Jadwal terdekat otomatis dipakai pada
+        kartu katalog dan ringkasan halaman detail.
+    </p>
+
+    <div class="fc-schedule-editor">
+        <table class="widefat fc-schedule-table">
+            <thead>
+                <tr>
+                    <th style="width: 190px;">Tanggal</th>
+                    <th>Lokasi</th>
+                    <th style="width: 190px;">Harga (Rp)</th>
+                    <th style="width: 70px;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="fc-schedule-rows">
+                <?php foreach ($rows as $row) : ?>
+                    <?php
+                    $date_value = $row['date'];
+
+                    if ($date_value !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date_value)) {
+                        $timestamp = strtotime($date_value);
+
+                        if ($timestamp) {
+                            $date_value = date('Y-m-d', $timestamp);
+                        }
+                    }
+                    ?>
+                    <tr class="fc-schedule-row">
+                        <td>
+                            <input
+                                type="date"
+                                name="training_schedule[date][]"
+                                value="<?php echo esc_attr($date_value); ?>"
+                                style="width: 100%;"
+                            >
+                        </td>
+                        <td>
+                            <input
+                                type="text"
+                                name="training_schedule[location][]"
+                                value="<?php echo esc_attr($row['location']); ?>"
+                                placeholder="Contoh: Yogyakarta"
+                                style="width: 100%;"
+                            >
+                        </td>
+                        <td>
+                            <input
+                                type="number"
+                                name="training_schedule[price][]"
+                                value="<?php echo esc_attr($row['price']); ?>"
+                                min="0"
+                                step="1"
+                                placeholder="Contoh: 2500000"
+                                style="width: 100%;"
+                            >
+                        </td>
+                        <td>
+                            <button type="button" class="button-link button-link-delete fc-remove-schedule-row">
+                                Hapus
+                            </button>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+
+        <p style="margin-top: 12px;">
+            <button type="button" class="button button-secondary" id="fc-add-schedule-row">
+                + Tambah Jadwal
+            </button>
+        </p>
+    </div>
+
+    <template id="fc-schedule-row-template">
+        <tr class="fc-schedule-row">
+            <td>
+                <input type="date" name="training_schedule[date][]" value="" style="width: 100%;">
+            </td>
+            <td>
+                <input type="text" name="training_schedule[location][]" value="" placeholder="Contoh: Yogyakarta" style="width: 100%;">
+            </td>
+            <td>
+                <input type="number" name="training_schedule[price][]" value="" min="0" step="1" placeholder="Contoh: 2500000" style="width: 100%;">
+            </td>
+            <td>
+                <button type="button" class="button-link button-link-delete fc-remove-schedule-row">
+                    Hapus
+                </button>
+            </td>
+        </tr>
+    </template>
+    <?php
+}
+
+function fresh_consultant_render_training_content_meta($post) {
+    wp_nonce_field(
+        'fresh_consultant_save_training',
+        'fresh_consultant_training_nonce'
+    );
+
+    $modules = get_post_meta($post->ID, 'training_modules', true);
+    $requirements = get_post_meta($post->ID, 'training_requirements', true);
+    $facilities = get_post_meta($post->ID, 'training_facilities', true);
+    $learning_methods = get_post_meta($post->ID, 'training_learning_methods', true);
+    $faq = get_post_meta($post->ID, 'training_faq', true);
+    ?>
+
+    <p class="description" style="margin-bottom: 16px;">
+        Lengkapi konten berikut agar halaman detail pelatihan tampil lengkap.
+        Kosongkan kolom jika ingin menggunakan contoh bawaan theme.
+        Gunakan editor di atas untuk bagian <strong>Tentang Pelatihan</strong>,
+        kolom <em>Excerpt</em> untuk ringkasan singkat, dan
+        <strong>Gambar Utama</strong> (Featured Image) untuk foto pelatihan.
+    </p>
+
+    <table class="form-table">
+        <tr>
+            <th>
+                <label for="training_modules">Modul yang Dipelajari</label>
+            </th>
+            <td>
+                <textarea
+                    id="training_modules"
+                    name="training_modules"
+                    rows="6"
+                    class="large-text code"
+                    placeholder="Kesehatan dan Keselamatan Kerja | Pengenalan K3; Peraturan K3; Identifikasi Bahaya&#10;Keselamatan Konstruksi | Alat Pelindung Diri; Pengendalian Risiko"
+                ><?php echo esc_textarea($modules); ?></textarea>
+                <p class="description">
+                    Satu modul per baris. Format: <code>Judul Modul | Item 1; Item 2; Item 3</code>
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <th>
+                <label for="training_requirements">Persyaratan Peserta</label>
+            </th>
+            <td>
+                <textarea
+                    id="training_requirements"
+                    name="training_requirements"
+                    rows="5"
+                    class="large-text code"
+                    placeholder="Minimal usia 18 tahun&#10;Sehat jasmani dan rohani&#10;Memiliki KTP"
+                ><?php echo esc_textarea($requirements); ?></textarea>
+                <p class="description">
+                    Satu persyaratan per baris.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <th>
+                <label for="training_facilities">Fasilitas</label>
+            </th>
+            <td>
+                <textarea
+                    id="training_facilities"
+                    name="training_facilities"
+                    rows="5"
+                    class="large-text code"
+                    placeholder="Modul pelatihan&#10;Sertifikat resmi&#10;Makan siang&#10;Coffee break"
+                ><?php echo esc_textarea($facilities); ?></textarea>
+                <p class="description">
+                    Satu fasilitas per baris.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <th>
+                <label for="training_learning_methods">Metode Pembelajaran</label>
+            </th>
+            <td>
+                <textarea
+                    id="training_learning_methods"
+                    name="training_learning_methods"
+                    rows="4"
+                    class="large-text code"
+                    placeholder="My Class&#10;Presentasi&#10;Diskusi&#10;Studi Kasus&#10;Praktek"
+                ><?php echo esc_textarea($learning_methods); ?></textarea>
+                <p class="description">
+                    Satu metode per baris. Ditampilkan pada bagian Metode Pembelajaran.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <th>
+                <label for="training_faq">Pertanyaan Umum</label>
+            </th>
+            <td>
+                <textarea
+                    id="training_faq"
+                    name="training_faq"
+                    rows="5"
+                    class="large-text code"
+                    placeholder="Apakah pelatihan ini bersertifikat? | Ya, peserta mendapatkan sertifikat resmi.&#10;Berapa lama proses pendaftaran? | Konfirmasi dalam 1x24 jam kerja."
+                ><?php echo esc_textarea($faq); ?></textarea>
+                <p class="description">
+                    Satu FAQ per baris. Format: <code>Pertanyaan | Jawaban</code>
+                </p>
+            </td>
+        </tr>
+    </table>
+    <?php
+}
+
 
 function fresh_consultant_render_training_meta($post) {
     wp_nonce_field(
@@ -451,64 +783,25 @@ function fresh_consultant_render_training_meta($post) {
         'fresh_consultant_training_nonce'
     );
 
-    $date = get_post_meta($post->ID, 'training_date', true);
-    $location = get_post_meta($post->ID, 'training_location', true);
-    $price = get_post_meta($post->ID, 'training_price', true);
     $quota = get_post_meta($post->ID, 'training_quota', true);
+
+    $category = get_post_meta($post->ID, 'training_category', true);
+    $method = get_post_meta($post->ID, 'training_method', true);
+    $certification = get_post_meta($post->ID, 'training_certification', true);
+
+    $level = get_post_meta($post->ID, 'training_level', true);
+    $duration = get_post_meta($post->ID, 'training_duration', true);
+    $certification_body = get_post_meta($post->ID, 'training_certification_body', true);
+
+    $category = $category ?: 'K3 & Safety';
+    $method = $method ?: 'Online';
+    $certification = $certification ?: 'Sertifikasi';
+    $level = $level ?: 'Menengah';
+    $duration = $duration ?: '3 Hari';
+    $certification_body = $certification_body ?: 'KEMNAKER RI';
     ?>
 
     <table class="form-table">
-        <tr>
-            <th>
-                <label for="training_date">Tanggal Pelatihan</label>
-            </th>
-            <td>
-                <input type="date"
-                    id="training_date"
-                    name="training_date"
-                    value="<?php echo esc_attr($date); ?>"
-                    required>
-                <p class="description">
-                    Tentukan tanggal pelaksanaan pelatihan.
-                </p>
-            </td>
-        </tr>
-        <tr>
-            <th>
-                <label for="training_location">Lokasi Pelatihan</label>
-            </th>
-            <td>
-                <input type="text"
-                    id="training_location"
-                    name="training_location"
-                    value="<?php echo esc_attr($location); ?>"
-                    class="regular-text"
-                    placeholder="Contoh: Bandung, Jawa Barat"
-                    required>
-                <p class="description">
-                    Masukkan kota atau lokasi pelaksanaan pelatihan.
-                </p>
-            </td>
-        </tr>
-        <tr>
-            <th>
-                <label for="training_price">Biaya Pelatihan</label>
-            </th>
-            <td>
-                <input type="number"
-                    id="training_price"
-                    name="training_price"
-                    value="<?php echo esc_attr($price); ?>"
-                    min="0"
-                    step="1"
-                    class="regular-text"
-                    placeholder="Contoh: 1500000"
-                    required>
-                <p class="description">
-                    Masukkan biaya dalam Rupiah. Isi 0 jika gratis.
-                </p>
-            </td>
-        </tr>
         <tr>
             <th>
                 <label for="training_quota">Kuota Peserta</label>
@@ -525,6 +818,104 @@ function fresh_consultant_render_training_meta($post) {
                     required>
                 <p class="description">
                     Tentukan jumlah maksimal peserta pelatihan.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <th>
+                <label for="training_category">Kategori Pelatihan</label>
+            </th>
+            <td>
+                <input type="text"
+                    id="training_category"
+                    name="training_category"
+                    value="<?php echo esc_attr($category); ?>"
+                    class="regular-text"
+                    placeholder="Contoh: K3 &amp; Safety">
+                <p class="description">
+                    Kategori ini tampil pada kartu pelatihan dan digunakan untuk filter katalog.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <th>
+                <label for="training_method">Metode Pelatihan</label>
+            </th>
+            <td>
+                <select id="training_method" name="training_method">
+                    <?php foreach (['Online', 'Offline', 'Hybrid'] as $method_option) : ?>
+                        <option value="<?php echo esc_attr($method_option); ?>" <?php selected($method, $method_option); ?>>
+                            <?php echo esc_html($method_option); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <p class="description">
+                    Metode pelaksanaan pelatihan (Online, Offline, atau Hybrid).
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <th>
+                <label for="training_certification">Status Sertifikasi</label>
+            </th>
+            <td>
+                <select id="training_certification" name="training_certification">
+                    <?php foreach (['Sertifikasi', 'Non Sertifikasi'] as $certification_option) : ?>
+                        <option value="<?php echo esc_attr($certification_option); ?>" <?php selected($certification, $certification_option); ?>>
+                            <?php echo esc_html($certification_option); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <p class="description">
+                    Menentukan pelatihan tampil pada section Sertifikasi atau Non Sertifikasi.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <th>
+                <label for="training_level">Tingkat Pelatihan</label>
+            </th>
+            <td>
+                <input type="text"
+                    id="training_level"
+                    name="training_level"
+                    value="<?php echo esc_attr($level); ?>"
+                    class="regular-text"
+                    placeholder="Contoh: Menengah">
+                <p class="description">
+                    Ditampilkan pada halaman detail pelatihan.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <th>
+                <label for="training_duration">Durasi Pelatihan</label>
+            </th>
+            <td>
+                <input type="text"
+                    id="training_duration"
+                    name="training_duration"
+                    value="<?php echo esc_attr($duration); ?>"
+                    class="regular-text"
+                    placeholder="Contoh: 3 Hari">
+                <p class="description">
+                    Contoh: 3 Hari, 2 Hari, atau 16 Jam Pelajaran.
+                </p>
+            </td>
+        </tr>
+        <tr>
+            <th>
+                <label for="training_certification_body">Lembaga Sertifikasi</label>
+            </th>
+            <td>
+                <input type="text"
+                    id="training_certification_body"
+                    name="training_certification_body"
+                    value="<?php echo esc_attr($certification_body); ?>"
+                    class="regular-text"
+                    placeholder="Contoh: KEMNAKER RI">
+                <p class="description">
+                    Nama lembaga yang menerbitkan sertifikasi, ditampilkan pada badge detail.
                 </p>
             </td>
         </tr>
@@ -557,21 +948,109 @@ function fresh_consultant_save_training_meta($post_id) {
         return;
     }
 
-    $date = sanitize_text_field($_POST['training_date'] ?? '');
-    $location = sanitize_text_field($_POST['training_location'] ?? '');
-    $price = absint($_POST['training_price'] ?? 0);
     $quota = absint($_POST['training_quota'] ?? 0);
 
-    // Validasi data
-    if (empty($date) || empty($location) || $quota < 1) {
-        return;
+    $category = sanitize_text_field($_POST['training_category'] ?? '');
+    $method = sanitize_text_field($_POST['training_method'] ?? 'Online');
+    $certification = sanitize_text_field($_POST['training_certification'] ?? 'Sertifikasi');
+
+    if ($category === '') {
+        $category = 'K3 & Safety';
     }
 
-    // Simpan data
-    update_post_meta($post_id, 'training_date', $date);
-    update_post_meta($post_id, 'training_location', $location);
-    update_post_meta($post_id, 'training_price', $price);
+    if (!in_array($method, ['Online', 'Offline', 'Hybrid'], true)) {
+        $method = 'Online';
+    }
+
+    if (!in_array($certification, ['Sertifikasi', 'Non Sertifikasi'], true)) {
+        $certification = 'Sertifikasi';
+    }
+
+    // Simpan data inti pelatihan.
     update_post_meta($post_id, 'training_quota', $quota);
+    update_post_meta($post_id, 'training_category', $category);
+    update_post_meta($post_id, 'training_method', $method);
+    update_post_meta($post_id, 'training_certification', $certification);
+
+    // Simpan jadwal berulang.
+    if (isset($_POST['training_schedule'])) {
+        $posted = wp_unslash($_POST['training_schedule']);
+
+        $dates     = is_array($posted['date'] ?? null) ? $posted['date'] : [];
+        $locations = is_array($posted['location'] ?? null) ? $posted['location'] : [];
+        $prices    = is_array($posted['price'] ?? null) ? $posted['price'] : [];
+
+        $schedule_rows = [];
+
+        foreach ($dates as $index => $raw_date) {
+            $date     = sanitize_text_field($raw_date);
+            $location = sanitize_text_field($locations[$index] ?? '');
+            $price    = sanitize_text_field($prices[$index] ?? '');
+
+            if ($date === '' && $location === '') {
+                continue;
+            }
+
+            if ($date !== '') {
+                if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+                    $timestamp = strtotime($date);
+
+                    if ($timestamp) {
+                        $date = date('Y-m-d', $timestamp);
+                    }
+                }
+
+                if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+                    continue;
+                }
+            }
+
+            $schedule_rows[] = [
+                'date'     => $date,
+                'location' => $location,
+                'price'    => $price === '' ? '' : (string) absint($price),
+            ];
+        }
+
+        update_post_meta($post_id, 'training_schedule', $schedule_rows);
+
+        // Sinkronkan jadwal terdekat untuk kartu, filter, dan sorting.
+        if ($schedule_rows) {
+            $next_schedule = fresh_consultant_get_training_next_schedule($post_id);
+
+            update_post_meta($post_id, 'training_date', $next_schedule['date_raw'] ?? '');
+            update_post_meta($post_id, 'training_location', $next_schedule['location'] ?? '');
+            update_post_meta($post_id, 'training_price', $next_schedule['price_raw'] ?? '');
+        } else {
+            update_post_meta($post_id, 'training_date', '');
+            update_post_meta($post_id, 'training_location', '');
+            update_post_meta($post_id, 'training_price', '');
+        }
+    }
+
+    $level = sanitize_text_field($_POST['training_level'] ?? '');
+    $duration = sanitize_text_field($_POST['training_duration'] ?? '');
+    $certification_body = sanitize_text_field($_POST['training_certification_body'] ?? '');
+
+    update_post_meta($post_id, 'training_level', $level ?: 'Menengah');
+    update_post_meta($post_id, 'training_duration', $duration ?: '3 Hari');
+    update_post_meta($post_id, 'training_certification_body', $certification_body ?: 'KEMNAKER RI');
+
+    $content_fields = [
+        'training_modules',
+        'training_requirements',
+        'training_facilities',
+        'training_learning_methods',
+        'training_faq',
+    ];
+
+    foreach ($content_fields as $field) {
+        $value = isset($_POST[$field])
+            ? sanitize_textarea_field(wp_unslash($_POST[$field]))
+            : '';
+
+        update_post_meta($post_id, $field, $value);
+    }
 }
 add_action('save_post_pelatihan', 'fresh_consultant_save_training_meta');
 
@@ -587,6 +1066,9 @@ function fresh_consultant_training_columns($columns) {
     $new_columns['title'] = 'Nama Pelatihan';
     $new_columns['training_date'] = 'Tanggal Pelatihan';
     $new_columns['training_location'] = 'Lokasi';
+    $new_columns['training_category'] = 'Kategori';
+    $new_columns['training_method'] = 'Metode';
+    $new_columns['training_certification'] = 'Sertifikasi';
     $new_columns['training_price'] = 'Biaya';
     $new_columns['training_quota'] = 'Kuota Peserta';
 
@@ -605,7 +1087,7 @@ function fresh_consultant_training_column_content($column, $post_id) {
             $date = get_post_meta($post_id, 'training_date', true);
 
             echo $date
-                ? esc_html(wp_date('d M Y', strtotime($date)))
+                ? esc_html(fresh_consultant_format_date(strtotime($date)))
                 : '-';
             break;
 
@@ -615,11 +1097,29 @@ function fresh_consultant_training_column_content($column, $post_id) {
             );
             break;
 
+        case 'training_category':
+            echo esc_html(
+                get_post_meta($post_id, 'training_category', true) ?: 'K3 & Safety'
+            );
+            break;
+
+        case 'training_method':
+            echo esc_html(
+                get_post_meta($post_id, 'training_method', true) ?: 'Online'
+            );
+            break;
+
+        case 'training_certification':
+            echo esc_html(
+                get_post_meta($post_id, 'training_certification', true) ?: 'Sertifikasi'
+            );
+            break;
+
         case 'training_price':
             $price = get_post_meta($post_id, 'training_price', true);
 
             echo $price !== ''
-                ? 'Rp ' . esc_html(number_format_i18n((int) $price))
+                ? 'Rp ' . esc_html(number_format((int) $price, 0, ',', '.'))
                 : '-';
             break;
 
