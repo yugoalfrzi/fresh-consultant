@@ -31,7 +31,7 @@ function fresh_consultant_assets() {
         'fresh-consultant-main',
         get_theme_file_uri('/assets/css/main.css'),
         ['fresh-consultant-style'],
-        '1.0.0'
+        '1.0.1'
     );
 
     wp_enqueue_script(
@@ -121,6 +121,61 @@ function fresh_consultant_save_registration() {
             'message' => 'Program pelatihan tidak ditemukan.'
         ]);
     }
+
+
+    // Validasi kuota pelatihan
+    $training_quota = get_post_meta(
+        $training_id,
+        'training_quota',
+        true
+    );
+    
+    // Jika kuota sudah ditentukan
+    if ($training_quota !== '') {
+    
+        // Ambil seluruh pendaftaran untuk pelatihan ini
+        $existing_registrations = get_posts([
+            'post_type'      => 'pendaftaran',
+            'post_status'    => 'any',
+            'posts_per_page' => -1,
+            'fields'         => 'ids',
+            'meta_query'     => [
+                [
+                    'key'     => 'training_id',
+                    'value'   => $training_id,
+                    'compare' => '=',
+                ],
+            ],
+        ]);
+    
+        // Hitung jumlah peserta yang sudah terdaftar
+        $registered_count = 0;
+    
+        foreach ($existing_registrations as $registration_id) {
+            $registered_count += absint(
+                get_post_meta(
+                    $registration_id,
+                    'participant_count',
+                    true
+                )
+            );
+        }
+    
+        // Hitung sisa kuota
+        $remaining_quota = max(
+            0,
+            absint($training_quota) - $registered_count
+        );
+    
+        // Tolak jika jumlah peserta melebihi sisa kuota
+        if ($participant_count > $remaining_quota) {
+            wp_send_json_error([
+                'message' => 'Kuota tidak mencukupi. Sisa kuota saat ini: '
+                    . $remaining_quota . ' peserta.'
+            ]);
+        }
+    }
+
 
     // Simpan data pendaftaran
     $registration_id = wp_insert_post([

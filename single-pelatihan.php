@@ -5,6 +5,46 @@
 
     <?php if (have_posts()) : while (have_posts()) : the_post(); ?>
 
+    <?php
+    $training_date = get_post_meta(get_the_ID(), 'training_date', true);
+    $training_location = get_post_meta(get_the_ID(), 'training_location', true);
+    $training_price = get_post_meta(get_the_ID(), 'training_price', true);
+    $training_quota = get_post_meta(get_the_ID(), 'training_quota', true);
+
+
+    $existing_registrations = get_posts([
+        'post_type'      => 'pendaftaran',
+        'post_status'    => 'any',
+        'posts_per_page' => -1,
+        'fields'         => 'ids',
+        'meta_query'     => [
+            [
+                'key'     => 'training_id',
+                'value'   => get_the_ID(),
+                'compare' => '=',
+            ],
+        ],
+    ]);
+
+    $registered_count = 0;
+
+    foreach ($existing_registrations as $registration_id) {
+        $registered_count += absint(
+            get_post_meta(
+                $registration_id,
+                'participant_count',
+                true
+            )
+        );
+    }
+
+    $remaining_quota = max(
+        0,
+        absint($training_quota) - $registered_count
+    );
+
+    ?>
+
     <!-- HERO DETAIL -->
     <section class="detail-hero">
         <div class="container">
@@ -40,7 +80,8 @@
                         ?>
                     </p>
 
-                    <a href="<?php echo esc_url(home_url('/pendaftaran/')); ?>"
+                    <a href="<?php echo esc_url(
+                        add_query_arg('training_id', get_the_ID(), home_url('/pendaftaran/'))); ?>"
                        class="btn-primary">
                         Daftar Sekarang
                     </a>
@@ -117,26 +158,76 @@
 
             <!-- SIDEBAR PENDAFTARAN -->
             <aside class="detail-sidebar">
+                <div class="training-detail-info">
+                    <h3>Informasi Pelatihan</h3>
+                    <div class="detail-info-item">
+                        <span>Tanggal Pelaksanaan</span>
+                        <strong>
+                            <?php
+                            echo $training_date
+                                ? esc_html(date_i18n('j F Y', strtotime($training_date)))
+                                : 'Belum ditentukan';
+                            ?>
+                        </strong>
+                    </div>
+
+                    <div class="detail-info-item">
+                        <span>Lokasi</span>
+                        <strong>
+                            <?php echo $training_location
+                                ? esc_html($training_location)
+                                : 'Belum ditentukan'; ?>
+                        </strong>
+                    </div>
+
+                    <div class="detail-info-item">
+                        <span>Biaya Pelatihan</span>
+                        <strong>
+                            <?php
+                            if ($training_price !== '') {
+                                echo $training_price == 0
+                                    ? 'Gratis'
+                                    : 'Rp ' . esc_html(number_format_i18n((float) $training_price, 0));
+                            } else {
+                                echo 'Belum ditentukan';
+                            }
+                            ?>
+                        </strong>
+                    </div>
+
+                    <div class="detail-info-item">
+                        <span>Kuota Peserta</span>
+                        <strong>
+                            <?php
+                            if ($training_quota !== '') {
+                                echo esc_html(
+                                    number_format_i18n($remaining_quota)
+                                ) . ' dari ' . esc_html(
+                                    number_format_i18n((absint($training_quota))
+                                ) . ' Peserta');
+                            }   else {
+                                echo 'tidak dibatasi';
+                            }
+                            ?>
+                        </strong>
+                    </div>
+                </div>
                 <div class="registration-card">
                     <span>Informasi Pendaftaran</span>
-
                     <h3>Tertarik Mengikuti Pelatihan?</h3>
-
                     <p>
                         Daftarkan diri Anda untuk mengikuti program
                         pelatihan ini.
                     </p>
-
-                    <a href="<?php echo esc_url(home_url('/pendaftaran/')); ?>"
+                    <a href="<?php echo esc_url(
+                        add_query_arg('training_id', get_the_ID(), home_url('/pendaftaran/'))); ?>"
                        class="btn-primary">
                         Daftar Pelatihan
                     </a>
                 </div>
             </aside>
-
         </div>
     </section>
-
     <?php endwhile; endif; ?>
 
 </main>

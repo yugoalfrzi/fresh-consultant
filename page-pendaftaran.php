@@ -19,63 +19,59 @@ get_header();
             </p>
         </div>
     </section>
-
     <section class="registration-content">
         <div class="container">
-
             <div class="registration-progress">
                 <div class="progress-step active">
                     <span>1</span>
                     <p>Informasi Pelatihan</p>
                 </div>
-
                 <div class="progress-line"></div>
-
                 <div class="progress-step">
                     <span>2</span>
                     <p>Data Peserta</p>
                 </div>
-
                 <div class="progress-line"></div>
-
                 <div class="progress-step">
                     <span>3</span>
                     <p>Konfirmasi</p>
                 </div>
             </div>
-
             <div class="registration-form-card">
-
                 <h2>Informasi Pelatihan</h2>
                 <p class="form-description">
                     Masukkan informasi program dan perusahaan
                     yang akan mengikuti pelatihan.
                 </p>
-
-                
                 <form id="registration-form">
-
                     <!-- LANGKAH 1 -->
                     <div class="form-step active" data-step="1">
-
                         <div class="form-group">
                             <label for="training">Program Pelatihan</label>
                             <select id="training" name="training" required>
                                 <option value="">Pilih program pelatihan</option>
 
                                 <?php
+                                $selected_training = isset($_GET['training_id'])
+                                    ? absint($_GET['training_id'])
+                                    : 0;
                                 $trainings = new WP_Query([
-                                    'post_type' => 'pelatihan',
-                                    'post_status' => 'publish',
+                                    'post_type'      => 'pelatihan',
+                                    'post_status'    => 'publish',
                                     'posts_per_page' => -1,
                                 ]);
 
                                 while ($trainings->have_posts()) :
                                     $trainings->the_post();
                                 ?>
-                                    <option value="<?php echo esc_attr(get_the_ID()); ?>">
+
+                                    <option
+                                        value="<?php echo esc_attr(get_the_ID()); ?>"
+                                        <?php selected($selected_training, get_the_ID()); ?>
+                                    >
                                         <?php the_title(); ?>
                                     </option>
+                                
                                 <?php
                                 endwhile;
                                 wp_reset_postdata();

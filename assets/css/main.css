@@ -823,3 +823,203 @@ a {
         text-align: left;
     }
 }
+
+/* INFORMASI TAMBAHAN KARTU PELATIHAN */
+.training-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 22px 0;
+    padding: 18px;
+    background: #f7f9fc;
+    border: 1px solid #e8edf3;
+    border-radius: 12px;
+}
+
+.training-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.training-meta-item span {
+    font-size: 12px;
+    color: #7b8794;
+    font-weight: 500;
+}
+
+.training-meta-item strong {
+    font-size: 13px;
+    color: #243447;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.training-meta-item:nth-child(3) strong {
+    color: #176b52;
+}
+
+@media (max-width: 480px) {
+    .training-meta {
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .training-meta-item strong {
+        font-size: 12px;
+    }
+}
+
+/* Perbaikan layout informasi kartu pelatihan */
+.training-card .training-meta {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px 20px;
+    margin: 20px 0;
+    padding: 18px;
+    background: #f7f9fc;
+    border: 1px solid #e8edf3;
+    border-radius: 12px;
+}
+
+.training-card .training-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.training-card .training-meta-item span {
+    font-size: 12px;
+    color: #7b8794;
+    font-weight: 500;
+}
+
+.training-card .training-meta-item strong {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #243447;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* Tampilan mobile */
+@media (max-width: 480px) {
+    .training-card .training-meta {
+        gap: 14px;
+        padding: 14px;
+    }
+}
+
+/* INFORMASI DETAIL PELATIHAN */
+.training-detail-info {
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 5px 20px rgba(20, 45, 70, 0.04);
+}
+
+.training-detail-info h3 {
+    font-size: 19px;
+    color: #173b5c;
+    margin: 0 0 20px;
+}
+
+.detail-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 0;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.detail-info-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.detail-info-item span {
+    color: #7b8794;
+    font-size: 13px;
+}
+
+.detail-info-item strong {
+    color: #243447;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+
+/* REGISTRATION HEADER - MODERN CORPORATE */
+
+.registration-header {
+    position: relative;
+    overflow: hidden;
+    padding: 76px 0 70px;
+    background: linear-gradient(120deg, #edf4fa 0%, #f7f9fc 65%, #e8f0f7 100%);
+    border-bottom: 1px solid #e3eaf1;
+}
+
+.registration-header .container {
+    position: relative;
+    z-index: 1;
+}
+
+.registration-header::after {
+    content: "";
+    position: absolute;
+    width: 320px;
+    height: 320px;
+    right: 8%;
+    top: -180px;
+    border: 55px solid rgba(21, 59, 99, 0.045);
+    border-radius: 50%;
+}
+
+.registration-header span {
+    display: inline-block;
+    margin-bottom: 16px;
+    padding: 7px 13px;
+    color: #153b63;
+    background: rgba(21, 59, 99, 0.08);
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.registration-header h1 {
+    max-width: 700px;
+    margin: 0 0 16px;
+    color: #153b63;
+    font-size: clamp(32px, 4vw, 46px);
+    line-height: 1.2;
+    letter-spacing: -1px;
+}
+
+.registration-header p {
+    max-width: 570px;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+@media (max-width: 600px) {
+    .registration-header {
+        padding: 52px 0 48px;
+    }
+
+    .registration-header::after {
+        right: -180px;
+    }
+
+    .registration-header h1 {
+        font-size: 31px;
+    }
+
+    .registration-header p {
+        font-size: 14px;
+    }
+}
