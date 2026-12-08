@@ -25,6 +25,15 @@ website pelatihan K3 konstruksi menggunakan WordPress dengan custom theme.
 - Memperhitungkan pendaftaran yang masih menunggu konfirmasi sebagai kuota terpakai.
 - Menyempurnakan struktur tampilan informasi pelatihan pada halaman katalog.
 - Melakukan pengujian terhadap penyimpanan informasi pelatihan, integrasi formulir, dan validasi kuota.
+- Memperbaiki fitur filter katalog yang sebelumnya tidak berfungsi pada halaman utama.
+- Menambahkan filter berdasarkan keyword, kategori, metode, lokasi, dan urutan secara dinamis.
+- Mengisi dropdown lokasi secara otomatis dari data pelatihan yang tersimpan di database.
+- Memisahkan tampilan katalog menjadi dua section: Sertifikasi dan Non Sertifikasi.
+- Mengganti pagination statis dengan pagination dinamis berbasis WP_Query.
+- Mengimplementasikan filter dan pagination tanpa reload halaman menggunakan WordPress AJAX.
+- Memperbaiki kompatibilitas filter pada browser mobile (Safari iOS dan Chrome Android).
+- Menambahkan fitur smooth scroll pada semua anchor link di navbar dengan offset tinggi header otomatis.
+- Menambahkan data dummy pelatihan sebagai konten demonstrasi website.
 
 ## Lingkungan Pengembangan
 - WordPress
