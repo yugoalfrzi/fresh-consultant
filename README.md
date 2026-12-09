@@ -20,7 +20,7 @@ Website pelatihan K3 (Keselamatan dan Kesehatan Kerja) untuk konstruksi dan indu
 | `front-page.php` | Halaman beranda (hero, pencarian, filter, katalog) |
 | `single-pelatihan.php` | Halaman detail pelatihan |
 | `page-pendaftaran.php` | Halaman formulir pendaftaran |
-| `page.php` | Template halaman statis (mis. Tentang Kami) |
+| `page.php` | Template halaman statis ( Tentang Kami) |
 | `header.php` | Header, menu, dan pencarian |
 | `footer.php` | Footer, kontak, dan navigasi |
 | `index.php` | Template dasar |
