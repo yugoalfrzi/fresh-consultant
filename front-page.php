@@ -28,30 +28,31 @@ $catalog_sections = [
     <section class="home-hero">
         <div class="container home-hero-grid">
             <div class="home-hero-content">
-                <span class="home-hero-eyebrow">PROGRAM PELATIHAN</span>
+                <span class="home-hero-eyebrow">PELATIHAN K3 &amp; KESELAMATAN KERJA</span>
 
-                <h1>Kembangkan Kompetensi, Siapkan Diri untuk Tantangan Profesional</h1>
+                <h1>Pelatihan K3 Bersertifikat untuk Tenaga Kerja Konstruksi dan Industri</h1>
 
                 <p>
-                    Tingkatkan keterampilan dan profesionalisme melalui program
-                    pelatihan keselamatan dan kesehatan kerja yang dirancang
-                    untuk kebutuhan industri.
+                    Fresh Consultant menyelenggarakan pelatihan keselamatan dan
+                    kesehatan kerja di Cimahi dan kota lainnya. Kurikulum disusun
+                    mengikuti kebutuhan lapangan, dengan pendampingan sampai
+                    peserta memperoleh sertifikat.
                 </p>
 
                 <div class="home-hero-actions">
                     <a class="btn btn-primary" href="#pelatihan">
-                        Jelajahi Pelatihan
+                        Lihat Jadwal Pelatihan
                     </a>
                     <a class="btn btn-outline" href="<?php echo esc_url(home_url('/#kontak')); ?>">
-                        Hubungi Kami
+                        Konsultasi Kebutuhan
                     </a>
                 </div>
             </div>
 
             <div class="home-hero-media">
                 <img
-                    src="<?php echo esc_url(get_theme_file_uri('/assets/images/hero-k3.png')); ?>"
-                    alt="Peserta pelatihan keselamatan kerja konstruksi"
+                    src="<?php echo esc_url(get_theme_file_uri('/assets/images/front-page.jpg')); ?>"
+                    alt="Ilustrasi tenaga kerja konstruksi dan industri"
                 >
                 <div class="hero-note">
                     <span>Terdaftar &amp; Tersertifikasi</span>
@@ -160,10 +161,19 @@ $catalog_sections = [
             $filters,
             $paged
         );
+
+        $filter_active = $filters['keyword'] !== ''
+            || $filters['kategori'] !== ''
+            || $filters['metode'] !== ''
+            || $filters['sertifikasi'] !== ''
+            || $filters['lokasi'] !== '';
+
+        // Section kosong disembunyikan sampai ada filter yang aktif.
+        $section_is_empty = !$catalog_query->have_posts() && !$filter_active;
         ?>
 
         <section
-            class="catalog-section<?php echo esc_attr($section['class']); ?>"
+            class="catalog-section<?php echo esc_attr($section['class']); ?><?php echo $section_is_empty ? ' is-empty' : ''; ?>"
             id="<?php echo esc_attr($section['anchor']); ?>"
             data-catalog-section="<?php echo esc_attr($section['paged_key']); ?>">
             <div class="container">

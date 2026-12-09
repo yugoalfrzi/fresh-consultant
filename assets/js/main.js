@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded', function () {
     showStep(0);
 });
 
-/* ── Filter & Pagination Katalog: AJAX tanpa reload ─────────── */
+/* Filter & Pagination Katalog */
 document.addEventListener('DOMContentLoaded', function () {
     const filterForm = document.querySelector('.catalog-filter-form');
     if (!filterForm) return;
@@ -176,11 +176,38 @@ document.addEventListener('DOMContentLoaded', function () {
         paged_non_sertifikasi : 1,
     };
 
-    // ── Ambil semua nilai filter dari form ───────────────────
+    // Utilitas transisi
+    function prefersReducedMotion() {
+        return window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    // Geser halaman ke awal section
+    function scrollToSection(sectionEl) {
+        if (!sectionEl) return;
+
+        var header = document.querySelector('.site-header');
+        var offset = (header ? header.offsetHeight : 80) + 16;
+        var top    = sectionEl.getBoundingClientRect().top + window.pageYOffset - offset;
+
+        window.scrollTo({
+            top      : Math.max(0, top),
+            behavior : prefersReducedMotion() ? 'auto' : 'smooth'
+        });
+    }
+
+    // Animasi muncul untuk kartu yang baru dimuat
+    function revealResults(el) {
+        if (!el || prefersReducedMotion()) return;
+
+        el.classList.remove('is-revealing');
+        void el.offsetWidth; // paksa reflow agar animasi bisa diulang
+        el.classList.add('is-revealing');
+    }
+
+    // Ambil semua nilai filter dari form
     function getFilters() {
         const data = {};
-        // Baca setiap elemen form satu per satu agar berjalan
-        // di semua browser termasuk mobile Safari & Chrome Android
         Array.prototype.forEach.call(filterForm.elements, function (el) {
             if (!el.name || el.disabled) return;
             if ((el.type === 'checkbox' || el.type === 'radio') && !el.checked) return;
@@ -189,7 +216,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return data;
     }
 
-    // ── Kirim AJAX untuk satu section ───────────────────────
+    // Kirim AJAX untuk satu section
     function fetchSection(config, filters) {
         var resultsEl = document.querySelector(
             '[data-paged-key="' + config.pagedKey + '"]'
@@ -217,6 +244,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (data.success) {
                     resultsEl.innerHTML = data.data.html;
                     bindPaginationLinks(resultsEl, config);
+                    revealResults(resultsEl);
+
+                    // Section kosong yang disembunyikan di awal dimunculkan
+                    // kembali setelah ada hasil filter.
+                    var sectionEl = document.getElementById(config.anchor);
+                    if (sectionEl) {
+                        sectionEl.classList.remove('is-empty');
+                    }
                 }
             })
             .catch(function () { /* biarkan konten lama */ })
@@ -226,7 +261,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
     }
 
-    // ── Bind klik pagination di dalam satu section ──────────
+    // Bind klik pagination di dalam satu section
     function bindPaginationLinks(container, config) {
         container.querySelectorAll('.catalog-pagination a').forEach(function (link) {
             link.addEventListener('click', function (e) {
@@ -239,15 +274,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 var filters = getFilters();
                 fetchSection(config, filters);
 
-                var sectionEl = document.getElementById(config.anchor);
-                if (sectionEl) {
-                    sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
+                // Geser hero ke atas dan bawa section katalog ke bawah header.
+                scrollToSection(document.getElementById(config.anchor));
             });
         });
     }
 
-    // ── Jalankan filter: reset halaman, fetch semua section ──
+    // Jalankan filter: reset halaman, fetch semua section
     function runFilter(e) {
         // Cegah reload halaman dalam segala kondisi
         if (e) e.preventDefault();
@@ -340,7 +373,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
-/* ── Smooth scroll untuk semua anchor link ───────────────────── */
+/* Smooth scroll untuk semua anchor link */
 document.addEventListener('DOMContentLoaded', function () {
 
     // Hitung tinggi header yang sticky agar section tidak tertutup
@@ -358,6 +391,9 @@ document.addEventListener('DOMContentLoaded', function () {
     // Tangani semua link yang href-nya mengandung '#namaAnchor'
     document.querySelectorAll('a[href*="#"]').forEach(function (link) {
         link.addEventListener('click', function (e) {
+            // Pagination katalog sudah punya transisinya sendiri.
+            if (link.closest('.catalog-pagination')) return;
+
             var href = link.getAttribute('href');
 
             // Pisahkan bagian hash

@@ -19,6 +19,10 @@
     $level             = get_post_meta($post_id, 'training_level', true) ?: $defaults['level'];
     $duration          = get_post_meta($post_id, 'training_duration', true) ?: $defaults['duration'];
     $cert_body         = get_post_meta($post_id, 'training_certification_body', true) ?: $defaults['certification_body'];
+    $is_certified      = $certification === 'Sertifikasi';
+    $cert_label        = $is_certified && $cert_body !== ''
+        ? $certification . ' · ' . $cert_body
+        : $certification;
 
     $modules      = fresh_consultant_get_training_modules($post_id);
     $requirements = fresh_consultant_get_training_meta_lines($post_id, 'training_requirements');
@@ -64,6 +68,20 @@
             wp_strip_all_tags(get_post_field('post_content', $post_id)),
             32
         );
+    }
+
+    $overview_content = trim(wp_strip_all_tags(get_post_field('post_content', $post_id)));
+    $has_overview     = $overview_content !== '';
+
+    if (!$is_certified) {
+        $facilities = array_values(array_filter($facilities, function ($item) {
+            return stripos($item, 'sertifikat') === false;
+        }));
+
+        $faq[0] = [
+            'question' => 'Apakah pelatihan ini termasuk program sertifikasi?',
+            'answer'   => 'Tidak. Pelatihan ini bersifat non sertifikasi dan berfokus pada peningkatan pengetahuan serta keterampilan peserta.',
+        ];
     }
 
     $registration_url = add_query_arg(
@@ -144,13 +162,15 @@
                     <div class="single-badges">
                         <span class="pill pill-primary"><?php echo esc_html($training_category); ?></span>
                         <span class="pill pill-outline">
-                            <?php echo esc_html($certification); ?> &middot; <?php echo esc_html($cert_body); ?>
+                            <?php echo esc_html($cert_label); ?>
                         </span>
                     </div>
 
                     <h1><?php the_title(); ?></h1>
 
-                    <p class="single-excerpt"><?php echo esc_html($excerpt); ?></p>
+                    <?php if ($excerpt) : ?>
+                        <p class="single-excerpt"><?php echo esc_html($excerpt); ?></p>
+                    <?php endif; ?>
 
                     <div class="single-quick-meta">
                         <span><?php echo fresh_consultant_icon('clock', 15); ?> <?php echo esc_html($duration); ?></span>
@@ -174,15 +194,17 @@
                         <?php the_post_thumbnail('large', ['loading' => 'eager']); ?>
                     <?php else : ?>
                         <img
-                            src="<?php echo esc_url(get_theme_file_uri('/assets/images/hero-k3.png')); ?>"
+                            src="<?php echo esc_url(get_theme_file_uri('/assets/images/hero-k3.jpg')); ?>"
                             alt="<?php echo esc_attr(get_the_title()); ?>"
                         >
                     <?php endif; ?>
 
-                    <div class="single-cert-badge">
-                        <span>Tersertifikasi</span>
-                        <strong><?php echo esc_html($cert_body); ?></strong>
-                    </div>
+                    <?php if ($is_certified) : ?>
+                        <div class="single-cert-badge">
+                            <span>Tersertifikasi</span>
+                            <strong><?php echo esc_html($cert_body); ?></strong>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -211,7 +233,7 @@
                     $quota_value = absint($training_quota);
 
                     echo $quota_value > 0
-                        ? esc_html(number_format_i18n($remaining_quota) . ' dari ' . number_format_i18n($quota_value) . ' peserta')
+                        ? esc_html(number_format($remaining_quota, 0, ',', '.') . ' dari ' . number_format($quota_value, 0, ',', '.') . ' peserta')
                         : 'Tidak dibatasi';
                     ?>
                 </strong>
@@ -222,8 +244,12 @@
     <!-- TABS -->
     <nav class="single-tabs" aria-label="Navigasi halaman pelatihan">
         <div class="container single-tabs-inner">
-            <a href="#overview" class="is-active">Ringkasan</a>
-            <a href="#kurikulum">Kurikulum</a>
+            <?php if ($has_overview) : ?>
+                <a href="#overview" class="is-active">Ringkasan</a>
+                <a href="#kurikulum">Kurikulum</a>
+            <?php else : ?>
+                <a href="#kurikulum" class="is-active">Kurikulum</a>
+            <?php endif; ?>
             <a href="#persyaratan">Persyaratan</a>
             <a href="#fasilitas">Fasilitas</a>
             <a href="#metode">Metode</a>
@@ -237,17 +263,15 @@
 
             <div class="single-main">
 
-                <section id="overview" class="single-section">
-                    <h2>Tentang Pelatihan</h2>
+                <?php if ($has_overview) : ?>
+                    <section id="overview" class="single-section">
+                        <h2>Tentang Pelatihan</h2>
 
-                    <div class="single-description">
-                        <?php if (get_the_content()) : ?>
+                        <div class="single-description">
                             <?php the_content(); ?>
-                        <?php else : ?>
-                            <p><?php echo esc_html($excerpt); ?></p>
-                        <?php endif; ?>
-                    </div>
-                </section>
+                        </div>
+                    </section>
+                <?php endif; ?>
 
                 <section id="kurikulum" class="single-section">
                     <h2>Modul yang Dipelajari</h2>

@@ -88,7 +88,9 @@ $socials = [
             <h3>Navigasi</h3>
             <ul>
                 <li><a href="<?php echo esc_url(home_url('/')); ?>">Beranda</a></li>
-                <li><a href="<?php echo esc_url(home_url('/#tentang-kami')); ?>">Tentang Kami</a></li>
+                <li><a href="<?php echo esc_url(fresh_consultant_page_url('tentang-kami', home_url('/tentang-kami/'))); ?>">Tentang Kami</a></li>
+                <li><a href="<?php echo esc_url(home_url('/#pelatihan')); ?>">Pelatihan</a></li>
+                <li><a href="<?php echo esc_url(fresh_consultant_page_url('pendaftaran', home_url('/pendaftaran/'))); ?>">Pendaftaran</a></li>
                 <li><a href="<?php echo esc_url(home_url('/#kontak')); ?>">Kontak</a></li>
             </ul>
         </div>

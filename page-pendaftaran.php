@@ -1,9 +1,4 @@
-<?php
-/*
-Template Name: Formulir Pendaftaran
-*/
-
-get_header();
+<?php get_header();
 
 $contact = fresh_consultant_contact_info();
 ?>
@@ -48,8 +43,8 @@ $contact = fresh_consultant_contact_info();
 
                 <div class="registration-visual-image">
                     <img
-                        src="<?php echo esc_url(get_theme_file_uri('/assets/images/hero-k3.png')); ?>"
-                        alt="Peserta pelatihan K3 konstruksi"
+                        src="<?php echo esc_url(get_theme_file_uri('/assets/images/page-pendaftaran.jpg')); ?>"
+                        alt="Tenaga kerja konstruksi dengan perlengkapan keselamatan"
                         loading="lazy"
                     >
                 </div>

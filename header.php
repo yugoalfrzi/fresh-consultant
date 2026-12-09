@@ -49,7 +49,7 @@
                         <a href="<?php echo esc_url(home_url('/')); ?>">Beranda</a>
                     </li>
                     <li>
-                        <a href="<?php echo esc_url(home_url('/#tentang-kami')); ?>">Tentang Kami</a>
+                        <a href="<?php echo esc_url(fresh_consultant_page_url('tentang-kami', home_url('/tentang-kami/'))); ?>">Tentang Kami</a>
                     </li>
                     <li class="menu-item-has-children">
                         <a href="<?php echo esc_url(home_url('/#pelatihan')); ?>">
@@ -63,6 +63,9 @@
                             <li><a href="<?php echo esc_url(home_url('/#non-sertifikasi')); ?>">Non Sertifikasi</a></li>
                             <li><a href="<?php echo esc_url(home_url('/#pelatihan')); ?>">Semua Pelatihan</a></li>
                         </ul>
+                    </li>
+                    <li>
+                        <a href="<?php echo esc_url(fresh_consultant_page_url('pendaftaran', home_url('/pendaftaran/'))); ?>">Pendaftaran</a>
                     </li>
                     <li>
                         <a href="<?php echo esc_url(home_url('/#kontak')); ?>">Kontak</a>

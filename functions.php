@@ -18,6 +18,15 @@ function fresh_consultant_setup() {
 }
 add_action('after_setup_theme', 'fresh_consultant_setup');
 
+/**
+ * Versi aset otomatis mengikuti waktu file diubah,
+ * supaya browser tidak memakai CSS/JS lama.
+ */
+function fresh_consultant_asset_version($relative_path) {
+    $file = get_theme_file_path($relative_path);
+
+    return file_exists($file) ? (string) filemtime($file) : '1.0.0';
+}
 
 function fresh_consultant_assets() {
     wp_enqueue_style(
@@ -31,14 +40,14 @@ function fresh_consultant_assets() {
         'fresh-consultant-main',
         get_theme_file_uri('/assets/css/main.css'),
         ['fresh-consultant-style'],
-        '1.2.0'
+        fresh_consultant_asset_version('/assets/css/main.css')
     );
 
     wp_enqueue_script(
         'fresh-consultant-main',
         get_theme_file_uri('/assets/js/main.js'),
         [],
-        '1.2.0',
+        fresh_consultant_asset_version('/assets/js/main.js'),
         true
     );
 
@@ -365,6 +374,48 @@ function fresh_consultant_page_url($slug, $fallback = '') {
 
     return $fallback ?: home_url('/');
 }
+
+/**
+ * Meta description sederhana untuk SEO dan pembagian tautan.
+ */
+function fresh_consultant_meta_description() {
+    $description = '';
+
+    if (is_front_page()) {
+        $description = get_bloginfo('description');
+    } elseif (is_singular()) {
+        $description = get_the_excerpt();
+
+        if (!$description) {
+            $description = wp_trim_words(
+                wp_strip_all_tags(get_post_field('post_content', get_the_ID())),
+                30
+            );
+        }
+    }
+
+    $description = trim(wp_strip_all_tags($description));
+
+    if ($description === '') {
+        return;
+    }
+
+    echo '<meta name="description" content="' . esc_attr($description) . '">' . "\n";
+    echo '<meta property="og:description" content="' . esc_attr($description) . '">' . "\n";
+
+    if (is_singular()) {
+        echo '<meta property="og:title" content="' . esc_attr(get_the_title()) . '">' . "\n";
+
+        if (has_post_thumbnail()) {
+            $image = wp_get_attachment_image_url(get_post_thumbnail_id(), 'large');
+
+            if ($image) {
+                echo '<meta property="og:image" content="' . esc_url($image) . '">' . "\n";
+            }
+        }
+    }
+}
+add_action('wp_head', 'fresh_consultant_meta_description', 1);
 
 /**
  * Ikon SVG sederhana untuk template.
@@ -746,7 +797,7 @@ function fresh_consultant_render_training_card($post_id = null) {
                 ?>
             <?php else : ?>
                 <img
-                    src="<?php echo esc_url(get_theme_file_uri('/assets/images/training-placeholder.svg')); ?>"
+                    src="<?php echo esc_url(get_theme_file_uri('/assets/images/hero-k3.jpg')); ?>"
                     alt=""
                     loading="lazy"
                 >
@@ -1193,7 +1244,9 @@ function fresh_consultant_ajax_catalog() {
 
     ob_start();
 
-    if ($catalog_query->have_posts()) {
+    $has_posts = $catalog_query->have_posts();
+
+    if ($has_posts) {
         echo '<div class="catalog-grid">';
         while ($catalog_query->have_posts()) {
             $catalog_query->the_post();
@@ -1215,7 +1268,10 @@ function fresh_consultant_ajax_catalog() {
 
     wp_reset_postdata();
 
-    wp_send_json_success(['html' => ob_get_clean()]);
+    wp_send_json_success([
+        'html'      => ob_get_clean(),
+        'has_posts' => $has_posts,
+    ]);
 }
 
 add_action('wp_ajax_fresh_consultant_ajax_catalog',        'fresh_consultant_ajax_catalog');
@@ -1263,7 +1319,7 @@ function fresh_consultant_seeder_page() {
         [ 'title' => 'Audit Internal SMK3',                  'category' => 'Manajemen',   'method' => 'Offline', 'location' => 'Surabaya',   'price' => 900000,  'quota' => 25 ],
     ];
 
-    // ── Proses aksi ──────────────────────────────────────────
+    // Proses aksi
     $message = '';
 
     if ( isset( $_POST['fc_seeder_action'] ) && check_admin_referer( 'fc_seeder_nonce' ) ) {
